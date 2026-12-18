@@ -1,0 +1,24 @@
+network:
+  host: 127.0.0.1
+  port: 18098
+  allowed_origins: []
+  disable_auth: false
+model:
+  model_dir: D:/personal/models/elx3
+  model_name: Qwen3.8-27B-exl3-SCP_5.00bpw
+  backend: exllamav3
+  max_seq_len: 9216
+  cache_size: 9216
+  cache_mode: FP16
+  chunk_size: 512
+  max_batch_size: 1
+  vision: false
+  warmup: false
+  projection_directory: C:/Users/denys/Documents/GitHub/SiftKit/.siftkit/projection-maps
+draft_model:
+  draft_mode: disabled
+memory:
+  sysmem_kv_cache: 0
+  disk_cache_dir: null
+logging:
+  log_auth_keys: false

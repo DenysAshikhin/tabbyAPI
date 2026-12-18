@@ -539,6 +539,9 @@ class ModelConfig(BaseConfigModel):
             "VRAM. Only applies when vision is enabled."
         ),
     )
+    projection_directory: Optional[str] = Field(
+        None, min_length=1, description="Local root of verified EXL3 maps for opt-in requests."
+    )
     warmup: Optional[bool] = Field(
         False,
         description=(

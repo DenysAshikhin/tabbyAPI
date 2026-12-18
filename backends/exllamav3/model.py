@@ -29,6 +29,7 @@ from exllamav3 import (
 )
 from exllamav3.cache import CacheLayer_quant
 from backends.exllamav3.grammar import ExLlamaV3Grammar, MessageGate
+from backends.exllamav3.projection import ProjectionResolver
 
 from backends.exllamav3.sampler import (
     ExllamaV3SamplerBuilder,
@@ -328,6 +329,7 @@ class ExllamaV3Container:
         self.load_condition = asyncio.Condition()
         self.autosplit_reserve = [96 / 1024]
         self.encode_cache = OrderedDict()
+        self.projection = ProjectionResolver()
 
     # Required methods
     @classmethod
@@ -1582,6 +1584,7 @@ class ExllamaV3Container:
                 await self.generator.close()
                 self.generator = None
 
+            self.projection = ProjectionResolver()
             self.model.unload()
             self.model = None
             self.config = None
@@ -2740,6 +2743,15 @@ class ExllamaV3Container:
 
         generation = {}
         try:
+            projection_request = getattr(params, "projection", None)
+            if projection_request and (self.ngram_match_min or mm_embeddings_content):
+                raise ValueError("Projection requires text with no n-gram draft")
+            projection = await self.projection.resolve(
+                config.model.projection_directory,
+                self.model,
+                self.draft_model,
+                projection_request,
+            )
             job = AsyncJob(
                 self.generator,
                 sampler=reasoning_sampler if in_reasoning else sampler,
@@ -2760,6 +2772,7 @@ class ExllamaV3Container:
                 max_rq_tokens=max_rq_tokens,
                 stop_on_loop=bool(params.loop_detect),
                 cache_salt=getattr(params, "cache_salt", None),
+                projection=projection,
                 filters=(
                     []
                     if in_reasoning and not (phases.engine_trigger or phases.gated)

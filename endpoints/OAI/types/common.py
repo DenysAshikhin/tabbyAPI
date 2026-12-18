@@ -76,6 +76,11 @@ class ChatCompletionStreamOptions(BaseModel):
     include_usage: Optional[bool] = False
 
 
+class ProjectionRequest(BaseModel, extra="forbid"):
+    strength: float = Field(gt=0, le=1, strict=True)
+    digest: str = Field(pattern=r"^[a-f0-9]{64}$")
+
+
 class CommonCompletionRequest(BaseSamplerRequest):
     """Represents a common completion request."""
 
@@ -112,6 +117,8 @@ class CommonCompletionRequest(BaseSamplerRequest):
             "and max_tokens would cut those off. Use this to step through a generation."
         ),
     )
+
+    projection: Optional[ProjectionRequest] = Field(default=None, exclude=True)
 
     cache_salt: Optional[str] = Field(
         default=None,
